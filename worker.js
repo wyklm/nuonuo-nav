@@ -1,5 +1,5 @@
 // 诺诺导航 nuonuo-nav（仿制自 AnGe-Panel 风格，非官方）
-// 单文件 Worker：KV 绑定 NAV_KV，环境变量 ADMIN_PASSWORD
+// 单文件 Worker：KV 绑定 NAV_KV，环境变量 ADMIN_PASSWORD（后台密码）、API_TOKEN（管理接口令牌，未设则接口关闭）
 const DEFAULT_DATA = {"categories": [{"id": 1, "name": "常用"}, {"id": 2, "name": "AI 工具"}, {"id": 3, "name": "开发"}, {"id": 4, "name": "视频影音"}, {"id": 5, "name": "搜索资讯"}, {"id": 6, "name": "云服务"}], "sites": [{"id": 1, "name": "Google", "url": "https://www.google.com", "desc": "全球搜索", "cat": 1}, {"id": 2, "name": "百度", "url": "https://www.baidu.com", "desc": "中文搜索", "cat": 1}, {"id": 3, "name": "必应 Bing", "url": "https://www.bing.com", "desc": "微软搜索", "cat": 1}, {"id": 4, "name": "知乎", "url": "https://www.zhihu.com", "desc": "问答社区", "cat": 1}, {"id": 5, "name": "微博", "url": "https://weibo.com", "desc": "社交资讯", "cat": 1}, {"id": 6, "name": "淘宝", "url": "https://www.taobao.com", "desc": "购物", "cat": 1}, {"id": 7, "name": "ChatGPT", "url": "https://chatgpt.com", "desc": "AI 对话", "cat": 2}, {"id": 8, "name": "Claude", "url": "https://claude.ai", "desc": "AI 对话", "cat": 2}, {"id": 9, "name": "Gemini", "url": "https://gemini.google.com", "desc": "谷歌 AI", "cat": 2}, {"id": 10, "name": "DeepSeek", "url": "https://chat.deepseek.com", "desc": "深度求索 AI", "cat": 2}, {"id": 11, "name": "豆包", "url": "https://www.doubao.com", "desc": "字节 AI 助手", "cat": 2}, {"id": 12, "name": "Kimi", "url": "https://www.kimi.com", "desc": "月之暗面 AI", "cat": 2}, {"id": 13, "name": "GitHub", "url": "https://github.com", "desc": "代码托管", "cat": 3}, {"id": 14, "name": "GitLab", "url": "https://gitlab.com", "desc": "代码托管", "cat": 3}, {"id": 15, "name": "Stack Overflow", "url": "https://stackoverflow.com", "desc": "编程问答", "cat": 3}, {"id": 16, "name": "MDN", "url": "https://developer.mozilla.org", "desc": "Web 开发文档", "cat": 3}, {"id": 17, "name": "npm", "url": "https://www.npmjs.com", "desc": "JS 包仓库", "cat": 3}, {"id": 18, "name": "Docker Hub", "url": "https://hub.docker.com", "desc": "容器镜像仓库", "cat": 3}, {"id": 19, "name": "YouTube", "url": "https://www.youtube.com", "desc": "视频", "cat": 4}, {"id": 20, "name": "哔哩哔哩", "url": "https://www.bilibili.com", "desc": "视频弹幕", "cat": 4}, {"id": 21, "name": "抖音", "url": "https://www.douyin.com", "desc": "短视频", "cat": 4}, {"id": 22, "name": "腾讯视频", "url": "https://v.qq.com", "desc": "影视", "cat": 4}, {"id": 23, "name": "爱奇艺", "url": "https://www.iqiyi.com", "desc": "影视", "cat": 4}, {"id": 24, "name": "网易云音乐", "url": "https://music.163.com", "desc": "音乐", "cat": 4}, {"id": 25, "name": "DuckDuckGo", "url": "https://duckduckgo.com", "desc": "隐私搜索", "cat": 5}, {"id": 26, "name": "今日头条", "url": "https://www.toutiao.com", "desc": "资讯推荐", "cat": 5}, {"id": 27, "name": "新浪新闻", "url": "https://news.sina.com.cn", "desc": "新闻", "cat": 5}, {"id": 28, "name": "网易新闻", "url": "https://news.163.com", "desc": "新闻", "cat": 5}, {"id": 29, "name": "澎湃新闻", "url": "https://www.thepaper.cn", "desc": "新闻", "cat": 5}, {"id": 30, "name": "36氪", "url": "https://36kr.com", "desc": "科技资讯", "cat": 5}, {"id": 31, "name": "Cloudflare", "url": "https://dash.cloudflare.com", "desc": "Cloudflare 控制台", "cat": 6}, {"id": 32, "name": "阿里云", "url": "https://www.aliyun.com", "desc": "云服务器", "cat": 6}, {"id": 33, "name": "腾讯云", "url": "https://cloud.tencent.com", "desc": "云服务器", "cat": 6}, {"id": 34, "name": "华为云", "url": "https://www.huaweicloud.com", "desc": "云服务器", "cat": 6}, {"id": 35, "name": "Vercel", "url": "https://vercel.com", "desc": "前端部署", "cat": 6}, {"id": 36, "name": "Netlify", "url": "https://www.netlify.com", "desc": "静态站部署", "cat": 6}]};
 const KEY = "nav_data";
 async function getData(env){
@@ -11,13 +11,57 @@ function auth(req,env){
   const pw = env.ADMIN_PASSWORD || "admin";
   return req.headers.get("x-admin-password") === pw;
 }
+// 管理 API 令牌鉴权：环境变量 API_TOKEN，未设时接口关闭
+function apiAuth(req,env){
+  if(!env.API_TOKEN) return json({ok:false,error:"管理 API 未启用：请先设置环境变量 API_TOKEN"},503);
+  const h = req.headers.get("authorization") || "";
+  if(h !== "Bearer " + env.API_TOKEN) return json({ok:false,error:"令牌错误"},401);
+  return null;
+}
 const json = (o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json;charset=utf-8"}});
 export default {
   async fetch(req, env){
     const url = new URL(req.url);
-    if(url.pathname === "/api/data" && req.method==="GET") return json(await getData(env));
+    // 管理 API（供诺诺管理）：Authorization: Bearer <API_TOKEN>
+    if(url.pathname === "/api/health" && req.method==="GET"){
+      const e = apiAuth(req,env); if(e) return e;
+      const d = await getData(env);
+      return json({ok:true,api:true,categories:d.categories.length,sites:d.sites.length});
+    }
+    if(url.pathname === "/api/bookmarks" && req.method==="POST"){
+      const e = apiAuth(req,env); if(e) return e;
+      const b = await req.json().catch(()=>({}));
+      if(!b.name || !b.url) return json({ok:false,error:"name 和 url 必填"},400);
+      const d = await getData(env);
+      let cat = d.categories.find(c=>c.id===b.cat || c.name===b.category);
+      if(!cat){ cat = {id:Math.max(0,...d.categories.map(c=>c.id),...d.sites.map(s=>s.id))+1, name:b.category||"常用"}; d.categories.push(cat); }
+      const site = {id:Math.max(0,...d.categories.map(c=>c.id),...d.sites.map(s=>s.id))+1, name:b.name, url:b.url, desc:b.desc||"", cat:cat.id};
+      d.sites.push(site); await saveData(env,d);
+      return json({ok:true,site,category:cat.name});
+    }
+    if(url.pathname === "/api/bookmarks" && req.method==="DELETE"){
+      const e = apiAuth(req,env); if(e) return e;
+      const b = await req.json().catch(()=>({}));
+      const name = b.name || url.searchParams.get("name");
+      const target = b.url || url.searchParams.get("url");
+      if(!name && !target) return json({ok:false,error:"请提供 name 或 url"},400);
+      const d = await getData(env);
+      const before = d.sites.length;
+      d.sites = d.sites.filter(s=>!(name && s.name===name) && !(target && s.url===target));
+      const deleted = before - d.sites.length;
+      if(!deleted) return json({ok:false,error:"没找到这个书签",deleted:0},404);
+      await saveData(env,d);
+      return json({ok:true,deleted,sites:d.sites.length});
+    }
+    if(url.pathname === "/api/data" && req.method==="GET"){
+      // 带令牌时校验令牌（管理读）；不带令牌是首页公开读
+      if(req.headers.get("authorization")){ const e = apiAuth(req,env); if(e) return e; }
+      return json(await getData(env));
+    }
     if(url.pathname === "/api/data" && req.method==="PUT"){
-      if(!auth(req,env)) return json({error:"密码错误"},401);
+      // 后台密码或管理令牌任一通过即可整体保存
+      if(req.headers.get("authorization")){ const e = apiAuth(req,env); if(e) return e; }
+      else if(!auth(req,env)) return json({error:"密码错误"},401);
       const data = await req.json();
       if(!Array.isArray(data.categories)||!Array.isArray(data.sites)) return json({error:"格式不对"},400);
       await saveData(env,data); return json({ok:true});

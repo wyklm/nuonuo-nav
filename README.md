@@ -46,3 +46,26 @@
 - 没绑 KV 也能打开（显示预置书签），但后台改动存不住，绑了才持久
 - 没设 ADMIN_PASSWORD 时默认密码是 `admin`，务必设自己的
 - 免费版 Workers 每天 10 万次请求、KV 每天 10 万次读，个人导航用不完
+
+## 管理 API（给诺诺管理用）
+
+留了接口，诺诺（Muse）能直接增删书签，不用你进后台点。
+
+### 怎么启用
+1. Worker 页面 **Settings（设置）→ Variables and Secrets（变量和密钥）→ Add（添加）**
+2. Type（类型）选 **Secret（密钥）**，Variable name 填 `API_TOKEN`，Value 填一串你自己定的长随机令牌（别发聊天里）
+3. 点 **Deploy（部署）**。没设 API_TOKEN 时管理接口关闭（返回 503 未启用），设了才开
+
+### 接口清单（请求头带 `Authorization: Bearer <令牌>`）
+| 接口 | 作用 |
+|---|---|
+| `GET /api/health` | 健康检查，返回分类/书签数量 |
+| `GET /api/data` | 读全部书签（带令牌校验；不带令牌是首页公开读） |
+| `PUT /api/data` | 整体保存（令牌或后台密码任一通过） |
+| `POST /api/bookmarks` | 加书签，body：`{"name":"站名","url":"https://…","desc":"描述","category":"分类名"}`，分类不存在自动建 |
+| `DELETE /api/bookmarks` | 删书签，body：`{"name":"站名"}` 或 `{"url":"https://…"}` |
+
+无令牌/错令牌返回 401，全部返回 JSON。
+
+### 诺诺管理方式
+部署完把 Worker 地址告诉诺诺，令牌走安全输入（安全卡）给诺诺保存，之后你说「加个某某网站到常用」「删掉某某」，诺诺调接口就办好，并回读验证。
