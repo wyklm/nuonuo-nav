@@ -1,0 +1,12 @@
+name = "nuonuo-nav"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# KV 绑定：部署前把 id 换成你建的 KV 命名空间 ID（后台粘贴部署时不用这个文件，在网页里绑）
+[[kv_namespaces]]
+binding = "NAV_KV"
+id = "在这里填你的KV命名空间ID"
+
+# 管理员密码（后台部署时在网页里设，别把真密码写进这个文件发给别人）
+# [vars]
+# ADMIN_PASSWORD = "改成你的密码"
