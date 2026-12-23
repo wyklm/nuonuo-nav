@@ -1,11 +1,11 @@
-// 诺诺导航 nuonuo-nav v2（仿制 AnGe-Panel 风格，非官方；功能思路借鉴公开 Workers 导航包，代码独立编写）
+// 诺诺导航 nuonuo-nav v3（仿制 AnGe-Panel 风格，非官方；功能思路借鉴公开 Workers 导航包，代码独立编写）
 // 单文件 Worker：KV 绑定 NAV_KV，环境变量 ADMIN_PASSWORD（后台密码）、API_TOKEN（管理接口令牌，未设则接口关闭）
-// v2 新增：拖拽排序、批量编辑、备份快照/恢复、PWA（可装到手机桌面）、图标编辑、置顶、布局/主题切换、分类折叠
+// v3：前台 / 与后台 /admin 独立双页；拖拽排序、批量编辑、备份快照/恢复、PWA（可装到手机桌面）、图标编辑、置顶、布局/主题切换、分类折叠
 const DEFAULT_DATA = {"categories": [{"id": 1, "name": "常用"}, {"id": 2, "name": "AI 工具"}, {"id": 3, "name": "开发"}, {"id": 4, "name": "视频影音"}, {"id": 5, "name": "搜索资讯"}, {"id": 6, "name": "云服务"}], "sites": [{"id": 1, "name": "Google", "url": "https://www.google.com", "desc": "全球搜索", "cat": 1}, {"id": 2, "name": "百度", "url": "https://www.baidu.com", "desc": "中文搜索", "cat": 1}, {"id": 3, "name": "必应 Bing", "url": "https://www.bing.com", "desc": "微软搜索", "cat": 1}, {"id": 4, "name": "知乎", "url": "https://www.zhihu.com", "desc": "问答社区", "cat": 1}, {"id": 5, "name": "微博", "url": "https://weibo.com", "desc": "社交资讯", "cat": 1}, {"id": 6, "name": "淘宝", "url": "https://www.taobao.com", "desc": "购物", "cat": 1}, {"id": 7, "name": "ChatGPT", "url": "https://chatgpt.com", "desc": "AI 对话", "cat": 2}, {"id": 8, "name": "Claude", "url": "https://claude.ai", "desc": "AI 对话", "cat": 2}, {"id": 9, "name": "Gemini", "url": "https://gemini.google.com", "desc": "谷歌 AI", "cat": 2}, {"id": 10, "name": "DeepSeek", "url": "https://chat.deepseek.com", "desc": "深度求索 AI", "cat": 2}, {"id": 11, "name": "豆包", "url": "https://www.doubao.com", "desc": "字节 AI 助手", "cat": 2}, {"id": 12, "name": "Kimi", "url": "https://www.kimi.com", "desc": "月之暗面 AI", "cat": 2}, {"id": 13, "name": "GitHub", "url": "https://github.com", "desc": "代码托管", "cat": 3}, {"id": 14, "name": "GitLab", "url": "https://gitlab.com", "desc": "代码托管", "cat": 3}, {"id": 15, "name": "Stack Overflow", "url": "https://stackoverflow.com", "desc": "编程问答", "cat": 3}, {"id": 16, "name": "MDN", "url": "https://developer.mozilla.org", "desc": "Web 开发文档", "cat": 3}, {"id": 17, "name": "npm", "url": "https://www.npmjs.com", "desc": "JS 包仓库", "cat": 3}, {"id": 18, "name": "Docker Hub", "url": "https://hub.docker.com", "desc": "容器镜像仓库", "cat": 3}, {"id": 19, "name": "YouTube", "url": "https://www.youtube.com", "desc": "视频", "cat": 4}, {"id": 20, "name": "哔哩哔哩", "url": "https://www.bilibili.com", "desc": "视频弹幕", "cat": 4}, {"id": 21, "name": "抖音", "url": "https://www.douyin.com", "desc": "短视频", "cat": 4}, {"id": 22, "name": "腾讯视频", "url": "https://v.qq.com", "desc": "影视", "cat": 4}, {"id": 23, "name": "爱奇艺", "url": "https://www.iqiyi.com", "desc": "影视", "cat": 4}, {"id": 24, "name": "网易云音乐", "url": "https://music.163.com", "desc": "音乐", "cat": 4}, {"id": 25, "name": "DuckDuckGo", "url": "https://duckduckgo.com", "desc": "隐私搜索", "cat": 5}, {"id": 26, "name": "今日头条", "url": "https://www.toutiao.com", "desc": "资讯推荐", "cat": 5}, {"id": 27, "name": "新浪新闻", "url": "https://news.sina.com.cn", "desc": "新闻", "cat": 5}, {"id": 28, "name": "网易新闻", "url": "https://news.163.com", "desc": "新闻", "cat": 5}, {"id": 29, "name": "澎湃新闻", "url": "https://www.thepaper.cn", "desc": "新闻", "cat": 5}, {"id": 30, "name": "36氪", "url": "https://36kr.com", "desc": "科技资讯", "cat": 5}, {"id": 31, "name": "Cloudflare", "url": "https://dash.cloudflare.com", "desc": "Cloudflare 控制台", "cat": 6}, {"id": 32, "name": "阿里云", "url": "https://www.aliyun.com", "desc": "云服务器", "cat": 6}, {"id": 33, "name": "腾讯云", "url": "https://cloud.tencent.com", "desc": "云服务器", "cat": 6}, {"id": 34, "name": "华为云", "url": "https://www.huaweicloud.com", "desc": "云服务器", "cat": 6}, {"id": 35, "name": "Vercel", "url": "https://vercel.com", "desc": "前端部署", "cat": 6}, {"id": 36, "name": "Netlify", "url": "https://www.netlify.com", "desc": "静态站部署", "cat": 6}]};
 const KEY = "nav_data";
 const SNAP_INDEX = "snap_index";
 const SNAP_KEEP = 10;
-const VERSION = "2.0";
+const VERSION = "3.0";
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json;charset=utf-8" } });
 function validUrl(u) { try { const x = new URL(u); return x.protocol === "http:" || x.protocol === "https:"; } catch (e) { return false; } }
 function sanitize(data) {
@@ -55,7 +55,7 @@ async function createSnapshot(env, label) {
 }
 const MANIFEST = JSON.stringify({ name: "诺诺导航", short_name: "诺诺导航", start_url: "/", scope: "/", display: "standalone", background_color: "#203a43", theme_color: "#203a43", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] });
 const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f2027"/><stop offset="1" stop-color="#2c7be5"/></linearGradient></defs><rect width="512" height="512" rx="110" fill="url(#g)"/><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-width="26" opacity=".9"/><polygon points="256,150 305,256 256,362 207,256" fill="#ffd166"/><circle cx="256" cy="256" r="26" fill="#fff"/></svg>`;
-const SW = `const C='nuonuo-nav-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/icon.svg','/manifest.webmanifest'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.startsWith('/api/')&&u.pathname!=='/api/data')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('/'))))});`;
+const SW = `const C='nuonuo-nav-v3';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/icon.svg','/manifest.webmanifest'])).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.pathname.startsWith('/api/')&&u.pathname!=='/api/data')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('/'))))});`;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
@@ -65,7 +65,7 @@ export default {
     if (p === "/api/health" && req.method === "GET") {
       const e = apiAuth(req, env); if (e) return e;
       const d = await getData(env);
-      return json({ ok: true, api: true, version: VERSION, categories: d.categories.length, sites: d.sites.length, features: ["drag-sort", "batch-edit", "snapshots", "pwa", "icon-edit", "pinned"] });
+      return json({ ok: true, api: true, version: VERSION, categories: d.categories.length, sites: d.sites.length, features: ["frontend","admin-page","dual-mode","drag-sort", "batch-edit", "snapshots", "pwa", "icon-edit", "pinned"] });
     }
     if (p === "/api/bookmarks" && req.method === "POST") {
       const e = apiAuth(req, env); if (e) return e;
@@ -164,89 +164,113 @@ export default {
       if (!auth(req, env)) return json({ error: "密码错误" }, 401);
       return new Response(JSON.stringify(await getData(env), null, 2), { headers: { "content-type": "application/json", "content-disposition": "attachment; filename=nav-backup.json" } });
     }
+    if (p === "/admin" || p === "/admin/") return new Response(ADMIN_HTML, { headers: { "content-type": "text/html;charset=utf-8" } });
     return new Response(HTML, { headers: { "content-type": "text/html;charset=utf-8" } });
   }
 };
 const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>诺诺导航</title>
+<title>诺诺导航 · 前台</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.svg">
 <meta name="theme-color" content="#203a43"><meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;min-height:100vh;
-background:linear-gradient(135deg,#0f2027,#203a43,#2c5364) fixed;padding:24px 16px 60px}
-body.light{color:#17303c;background:linear-gradient(135deg,#dceef7,#f4f9fb,#d8e8f0) fixed}
-.wrap{max-width:1180px;margin:0 auto}
-#clock{text-align:center;font-size:56px;font-weight:200;letter-spacing:2px;text-shadow:0 2px 20px #0008}
+background:linear-gradient(140deg,#12303e 0%,#1d4e5f 45%,#2c7be5 130%) fixed}
+body.light{color:#17303c;background:linear-gradient(140deg,#cfe8f3,#eef6fa 55%,#cfe0f5) fixed}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;
+background:#0e2733b8;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff22}
+body.light .topbar{background:#ffffffb8;border-color:#00000014}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.logo img{width:32px;height:32px;border-radius:9px}
+.mode{display:flex;background:#ffffff22;border-radius:999px;padding:3px}
+body.light .mode{background:#00000010}
+.mode button{border:0;background:transparent;color:inherit;padding:6px 18px;border-radius:999px;cursor:pointer;font-size:14px}
+.mode button.on{background:#2c7be5;color:#fff;font-weight:600}
+.topbar .sp{flex:1}
+.tbtn{background:#ffffff22;color:inherit;border:1px solid #ffffff2e;border-radius:999px;padding:7px 14px;cursor:pointer;text-decoration:none;font-size:14px;white-space:nowrap}
+body.light .tbtn{background:#ffffff99;border-color:#00000018}
+.tbtn.admin{background:#ffd166;color:#203a43;font-weight:700;border:0}
+.layout{display:flex;max-width:1240px;margin:0 auto}
+.side{width:150px;flex:none;padding:26px 10px;position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto}
+.side a{display:flex;justify-content:space-between;color:inherit;text-decoration:none;padding:9px 12px;border-radius:11px;font-size:14px;opacity:.9}
+.side a:hover{background:#ffffff26}.side .cnt{opacity:.6;font-size:12px}
+main{flex:1;min-width:0;padding:20px 18px 70px}
+#clock{text-align:center;font-size:54px;font-weight:200;letter-spacing:2px;text-shadow:0 2px 20px #0008}
 body.light #clock{text-shadow:none}
-#date{text-align:center;opacity:.85;margin:4px 0 22px}
-.search{display:flex;gap:8px;max-width:640px;margin:0 auto 30px;background:#ffffff22;backdrop-filter:blur(14px);
+#date{text-align:center;opacity:.85;margin:2px 0 18px}
+.search{display:flex;gap:8px;max-width:640px;margin:0 auto 8px;background:#ffffff22;backdrop-filter:blur(14px);
 border:1px solid #ffffff33;border-radius:999px;padding:6px}
 body.light .search{background:#ffffff88;border-color:#00000018}
 .search select,.search input{background:transparent;border:0;color:inherit;outline:0;font-size:15px}
 .search select option{color:#111}.search input{flex:1;padding:8px;min-width:0}.search input::placeholder{color:inherit;opacity:.6}
 .search button{background:#2c7be5;color:#fff;border:0;border-radius:999px;padding:8px 22px;cursor:pointer;font-weight:600}
-h2{font-size:17px;margin:26px 4px 12px;cursor:pointer;user-select:none}
+h2{font-size:17px;margin:28px 4px 13px;cursor:pointer;user-select:none;scroll-margin-top:76px}
 h2 .cnt{font-size:12px;background:#ffffff2e;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 h2 .arr{opacity:.6;font-size:13px;margin-left:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-body[data-layout=list] .grid{grid-template-columns:1fr}
-body[data-layout=compact] .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-body[data-layout=compact] .card{padding:9px}body[data-layout=compact] .card span{display:none}
-.card{position:relative;display:flex;gap:12px;align-items:center;background:#ffffff1c;backdrop-filter:blur(14px);
-border:1px solid #ffffff2a;border-radius:16px;padding:14px;color:inherit;text-decoration:none;transition:.18s;overflow:hidden}
-body.light .card{background:#ffffffa8;border-color:#00000014}
-.card:hover{background:#ffffff33;transform:translateY(-2px)}
-.card .ico{width:40px;height:40px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;text-shadow:0 1px 3px #0006}
-.card img.ico{object-fit:contain;background:#ffffffdd;padding:5px}
-.card b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card span{font-size:12px;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pin{position:absolute;top:5px;right:8px;font-size:12px}
-.top{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;z-index:5}
-.top button{background:#203a43cc;backdrop-filter:blur(10px);color:#fff;border:1px solid #ffffff3a;
-border-radius:999px;padding:10px 16px;cursor:pointer}
-dialog{border:0;border-radius:18px;padding:22px;width:min(94vw,640px);max-height:88vh;overflow:auto;color:#17303c}
-dialog::backdrop{background:#0009}dialog input,dialog select{padding:8px;margin:4px 0 9px;
-border:1px solid #ccc;border-radius:9px}dialog input[type=text],dialog input:not([type]),dialog input[type=password],dialog select{width:100%}
-dialog button{padding:7px 14px;border-radius:9px;border:0;cursor:pointer;margin:3px;background:#e8eef2}
-.primary{background:#2c7be5!important;color:#fff}.danger{background:#e5484d!important;color:#fff}
-.row{display:flex;justify-content:space-between;align-items:center;gap:6px;
-padding:6px 4px;border-bottom:1px solid #eee;font-size:14px;border-radius:8px}
-.row.dragging{opacity:.4}.row.over{outline:2px dashed #2c7be5}
-.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row button{padding:3px 9px;margin:1px}.handle{cursor:grab;opacity:.55;padding:2px 4px;touch-action:none}
-.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:#f2f6f8;border-radius:12px;padding:8px;margin:8px 0}
-.bar select{width:auto;margin:0}.hint{font-size:12px;opacity:.65;margin:4px 0}
-@media(max-width:600px){#clock{font-size:40px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-body[data-layout=list] .grid{grid-template-columns:1fr}}
-</style></head><body><div class="wrap">
-<div id="clock"></div><div id="date"></div>
+/* 导航模式：大图标方块 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:20px 8px 14px;
+background:#ffffff1f;backdrop-filter:blur(14px);border:1px solid #ffffff2c;border-radius:20px;
+color:inherit;text-decoration:none;transition:.18s}
+body.light .tile{background:#ffffffb0;border-color:#00000012}
+.tile:hover{background:#ffffff38;transform:translateY(-3px)}
+.tile .ico{width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+font-size:26px;font-weight:700;color:#fff;text-shadow:0 1px 3px #0006}
+.tile img.ico{object-fit:contain;background:#ffffffea;padding:7px}
+.tile b{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pin{position:absolute;top:7px;right:9px;font-size:12px}
+/* 收藏模式：宽条列表 */
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.rowcard{position:relative;display:flex;gap:12px;align-items:center;background:#ffffff1c;backdrop-filter:blur(14px);
+border:1px solid #ffffff2a;border-radius:16px;padding:14px;color:inherit;text-decoration:none;transition:.18s}
+body.light .rowcard{background:#ffffffa8;border-color:#00000014}
+.rowcard:hover{background:#ffffff33;transform:translateY(-2px)}
+.rowcard .ico{width:42px;height:42px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#fff}
+.rowcard img.ico{object-fit:contain;background:#ffffffdd;padding:5px}
+.rowcard b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowcard span{font-size:12px;opacity:.75;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body[data-layout=compact] .tiles{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}
+body[data-layout=compact] .tile{padding:13px 5px 9px}body[data-layout=compact] .tile .ico{width:42px;height:42px;font-size:19px}
+.foot{text-align:center;opacity:.65;font-size:12px;margin-top:44px}
+@media(max-width:760px){.side{display:none}#clock{font-size:40px}.logo span{display:none}
+.mode button{padding:6px 13px}.tbtn{padding:7px 10px}.tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+</style></head><body>
+<header class="topbar">
+ <div class="logo"><img src="/icon.svg" alt=""><span>诺诺导航</span></div>
+ <nav class="mode"><button id="mNav" onclick="setMode('nav')">导航</button><button id="mFav" onclick="setMode('fav')">收藏</button></nav>
+ <div class="sp"></div>
+ <button class="tbtn" id="installBtn" hidden onclick="installApp()">📲 装到桌面</button>
+ <button class="tbtn" onclick="cycleLayout()" id="layoutBtn">▦ 大图标</button>
+ <button class="tbtn" onclick="toggleTheme()" id="themeBtn">☀ 浅色</button>
+ <a class="tbtn admin" href="/admin">⚙ 后台管理</a>
+</header>
+<div class="layout"><aside class="side" id="side"></aside>
+<main><div id="clock"></div><div id="date"></div>
 <form class="search" id="sf"><select id="eng">
 <option value="https://www.google.com/search?q=">Google</option>
 <option value="https://www.bing.com/search?q=">Bing</option>
 <option value="https://www.baidu.com/s?wd=">百度</option>
 <option value="https://duckduckgo.com/?q=">DuckDuckGo</option></select>
 <input id="q" placeholder="搜索，或输入关键词过滤书签（按 / 快速聚焦）"><button>搜索</button></form>
-<div id="main"></div></div>
-<div class="top"><button id="installBtn" hidden onclick="installApp()">📲 装到桌面</button>
-<button onclick="cycleLayout()" id="layoutBtn">▦ 网格</button>
-<button onclick="toggleTheme()" id="themeBtn">☀ 浅色</button>
-<button onclick="openAdmin()">⚙ 后台</button></div>
-<dialog id="dlg"></dialog>
+<div id="main"></div>
+<p class="foot">诺诺导航 v3 · 前台 / · 后台 <a href="/admin" style="color:inherit">/admin</a></p>
+</main></div>
 <script>
-let D={categories:[],sites:[]},PW=sessionStorage.getItem('pw')||'';
+let D={categories:[],sites:[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function tick(){const n=new Date();$('clock').textContent=n.toTimeString().slice(0,5);
 $('date').textContent=n.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'});}
 tick();setInterval(tick,10000);
-const layouts=[['grid','▦ 网格'],['list','☰ 列表'],['compact','▤ 紧凑']];
-let layout=localStorage.getItem('layout')||'grid';
+let mode=localStorage.getItem('mode')||'nav';
+function setMode(m){mode=m;localStorage.setItem('mode',m);
+ $('mNav').classList.toggle('on',m==='nav');$('mFav').classList.toggle('on',m==='fav');
+ render($('q').value.trim().toLowerCase());}
+let layout=localStorage.getItem('layout')||'big';
 function applyLayout(){document.body.dataset.layout=layout;
- $('layoutBtn').textContent=(layouts.find(l=>l[0]===layout)||layouts[0])[1];}
-function cycleLayout(){layout=layouts[(layouts.findIndex(l=>l[0]===layout)+1)%layouts.length][0];
- localStorage.setItem('layout',layout);applyLayout();}
+ $('layoutBtn').textContent=layout==='big'?'▦ 大图标':'▤ 紧凑';}
+function cycleLayout(){layout=layout==='big'?'compact':'big';localStorage.setItem('layout',layout);applyLayout();}
 let theme=localStorage.getItem('theme')||'dark';
 function applyTheme(){document.body.classList.toggle('light',theme==='light');
  $('themeBtn').textContent=theme==='light'?'🌙 深色':'☀ 浅色';}
@@ -263,17 +287,23 @@ function ico(s){
  let host='';try{host=new URL(s.url).origin}catch(e){}
  return host?'<img class="ico" loading="lazy" src="'+host+'/favicon.ico" onerror="iconFail(this)" data-name="'+esc(s.name)+'">':letterIco(s.name);}
 function iconFail(el){const d=document.createElement('div');d.innerHTML=letterIco(el.dataset.name||'?');el.replaceWith(d.firstChild);}
-function render(f=''){let h='';for(const c of D.categories){
- const ss=D.sites.filter(s=>s.cat===c.id&&(!f||(s.name+s.desc+s.url).toLowerCase().includes(f)))
-   .slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
- if(f&&!ss.length)continue;
- const open=f||!collapsed.has(c.id);
- h+='<h2 onclick="toggleCat('+c.id+')">'+esc(c.name)+'<span class="cnt">'+ss.length+'</span><span class="arr">'+(open?'▾':'▸')+'</span></h2>';
- if(open)h+='<div class="grid">'+ss.map(s=>
-  '<a class="card" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+(s.pinned?'<span class="pin">📌</span>':'')+ico(s)+
-  '<div style="min-width:0"><b>'+esc(s.name)+'</b><span>'+esc(s.desc||s.url)+'</span></div></a>').join('')+'</div>';}
- $('main').innerHTML=h||'<p style="text-align:center;opacity:.8">没有匹配的书签</p>';}
-fetch('/api/data').then(r=>r.json()).then(d=>{D=d;render()});
+function card(s){
+ if(mode==='nav')return '<a class="tile" href="'+esc(s.url)+'" target="_blank" rel="noopener" title="'+esc(s.desc||s.url)+'">'+
+  (s.pinned?'<span class="pin">📌</span>':'')+ico(s)+'<b>'+esc(s.name)+'</b></a>';
+ return '<a class="rowcard" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+(s.pinned?'<span class="pin">📌</span>':'')+ico(s)+
+  '<div style="min-width:0"><b>'+esc(s.name)+'</b><span>'+esc(s.desc||s.url)+'</span></div></a>';}
+function render(f=''){let h='',side='';
+ for(const c of D.categories){
+  const ss=D.sites.filter(s=>s.cat===c.id&&(!f||(s.name+s.desc+s.url).toLowerCase().includes(f)))
+    .slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  side+='<a href="#cat-'+c.id+'"><span>'+esc(c.name)+'</span><span class="cnt">'+D.sites.filter(s=>s.cat===c.id).length+'</span></a>';
+  if(f&&!ss.length)continue;
+  const open=f||!collapsed.has(c.id);
+  h+='<h2 id="cat-'+c.id+'" onclick="toggleCat('+c.id+')">'+esc(c.name)+'<span class="cnt">'+ss.length+'</span><span class="arr">'+(open?'▾':'▸')+'</span></h2>';
+  if(open)h+='<div class="'+(mode==='nav'?'tiles':'rows')+'">'+ss.map(card).join('')+'</div>';}
+ $('side').innerHTML=side;
+ $('main').innerHTML=h||'<p style="text-align:center;opacity:.8;margin-top:30px">没有匹配的书签</p>';}
+fetch('/api/data').then(r=>r.json()).then(d=>{D=d;setMode(mode);});
 $('q').addEventListener('input',e=>render(e.target.value.trim().toLowerCase()));
 $('sf').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(q)open($('eng').value+encodeURIComponent(q),'_blank')};
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();}});
@@ -282,109 +312,257 @@ let installEvent=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installBtn').hidden=false;});
 async function installApp(){if(!installEvent)return alert('用浏览器菜单「添加到主屏幕」即可安装');
  installEvent.prompt();await installEvent.userChoice;installEvent=null;$('installBtn').hidden=true;}
-async function save(){const r=await fetch('/api/data',{method:'PUT',headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify(D)});
- if(!r.ok){alert('保存失败：密码错误');return false}
- const d=await r.json().catch(()=>({}));render($('q').value.trim().toLowerCase());return true}
-function openAdmin(){if(PW)return admin();
- $('dlg').innerHTML='<h3>后台登录</h3><input type="password" id="pw" placeholder="管理员密码">'+
- '<button class="primary" onclick="login()">登录</button> <button onclick="dlg.close()">取消</button>';
- $('dlg').showModal();}
-async function login(){PW=$('pw').value;const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:PW})});
- if(r.ok){sessionStorage.setItem('pw',PW);admin()}else alert('密码错误')}
+</script></body></html>`;
+const ADMIN_HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>诺诺导航 · 后台管理</title>
+<link rel="icon" href="/icon.svg"><meta name="theme-color" content="#203a43">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+background:#eef3f6;color:#17303c;min-height:100vh}
+/* 登录页 */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+background:linear-gradient(140deg,#12303e,#1d4e5f 55%,#2c7be5)}
+.loginCard{background:#ffffff14;backdrop-filter:blur(18px);border:1px solid #ffffff33;border-radius:24px;
+padding:38px 34px;width:min(92vw,380px);color:#fff;text-align:center}
+.loginCard img{width:64px;height:64px;border-radius:18px}
+.loginCard h1{font-size:22px;margin:14px 0 4px}.loginCard p{opacity:.8;font-size:13px;margin-bottom:20px}
+.loginCard input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #ffffff44;
+background:#ffffff1c;color:#fff;font-size:15px;outline:0;margin-bottom:12px}
+.loginCard input::placeholder{color:#ffffffaa}
+.loginCard button{width:100%;padding:12px;border:0;border-radius:12px;background:#ffd166;color:#203a43;
+font-size:15px;font-weight:700;cursor:pointer}
+.loginCard a{display:inline-block;margin-top:16px;color:#ffffffcc;font-size:13px}
+/* 后台框架 */
+#app{display:none;min-height:100vh}
+.side{width:216px;flex:none;background:#16303e;color:#dbe9f0;display:flex;flex-direction:column;
+position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:18px;font-weight:700;color:#fff}
+.brand img{width:36px;height:36px;border-radius:10px}.brand small{display:block;font-weight:400;opacity:.65;font-size:11px}
+.menu{padding:6px 12px;flex:1}
+.menu button{display:flex;width:100%;gap:10px;align-items:center;background:transparent;border:0;color:inherit;
+padding:11px 13px;border-radius:12px;cursor:pointer;font-size:14.5px;text-align:left;margin-bottom:3px}
+.menu button:hover{background:#ffffff1a}.menu button.on{background:#2c7be5;color:#fff;font-weight:600}
+.sideFoot{padding:14px}.sideFoot a,.sideFoot button{display:block;width:100%;text-align:center;padding:10px;
+border-radius:11px;margin-top:8px;font-size:14px;cursor:pointer;text-decoration:none}
+.sideFoot a{background:#ffd166;color:#203a43;font-weight:700}
+.sideFoot button{background:transparent;border:1px solid #ffffff44;color:#dbe9f0}
+.content{flex:1;min-width:0;padding:26px 30px 60px}
+.content h1{font-size:22px;margin-bottom:4px}.sub{opacity:.62;font-size:13px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px #16303e14}
+.stat b{font-size:30px;display:block}.stat span{opacity:.6;font-size:13px}
+.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px #16303e14;margin-bottom:18px}
+.panel h3{margin-bottom:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input[type=search]{flex:1;min-width:160px;padding:9px 13px;border:1px solid #d5e0e7;border-radius:11px;font-size:14px}
+.bar select{padding:9px;border:1px solid #d5e0e7;border-radius:11px}
+button.btn{padding:9px 16px;border-radius:11px;border:0;background:#e8eef2;cursor:pointer;font-size:14px}
+button.primary{background:#2c7be5;color:#fff;font-weight:600}
+button.danger{background:#e5484d;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;opacity:.55;font-weight:500;padding:8px 6px;border-bottom:2px solid #eef3f6}
+td{padding:8px 6px;border-bottom:1px solid #eef3f6;vertical-align:middle}
+tr.dragging{opacity:.4}tr.over td{box-shadow:inset 0 2px 0 #2c7be5}
+.handle{cursor:grab;opacity:.5;padding:2px 5px;touch-action:none}
+td .ops button{padding:4px 10px;border-radius:8px;border:0;background:#e8eef2;cursor:pointer;margin:1px}
+.tag{background:#eaf2fb;color:#2c7be5;border-radius:999px;padding:1px 9px;font-size:12px;white-space:nowrap}
+.url{opacity:.55;font-size:12px;word-break:break-all}
+.hint{font-size:12.5px;opacity:.62;margin:6px 0;line-height:1.7}
+code{background:#eef3f6;border-radius:6px;padding:1px 6px;font-size:12.5px}
+dialog{border:0;border-radius:18px;padding:24px;width:min(94vw,480px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog input,dialog select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #d5e0e7;border-radius:10px;font-size:14px}
+dialog label{font-size:13px;opacity:.75}
+@media(max-width:760px){#app{flex-direction:column}.side{width:auto;height:auto;position:static}
+.menu{display:flex;overflow-x:auto;padding:6px}.menu button{white-space:nowrap;width:auto}
+.sideFoot{display:flex;gap:8px}.content{padding:18px 14px 50px}td.urlcol,th.urlcol{display:none}}
+</style></head><body>
+<div id="loginPage"><div class="loginCard">
+<img src="/icon.svg" alt=""><h1>诺诺导航后台</h1><p>输入管理员密码进入管理</p>
+<input type="password" id="pw" placeholder="管理员密码" onkeydown="if(event.key==='Enter')login()">
+<button onclick="login()">登 录</button>
+<a href="/">← 返回前台</a>
+</div></div>
+<div id="app">
+<aside class="side">
+ <div class="brand"><img src="/icon.svg" alt=""><div>诺诺导航<small>后台管理 v3</small></div></div>
+ <nav class="menu" id="menu">
+  <button data-page="dash" onclick="showPage('dash')">📊 概览</button>
+  <button data-page="sites" onclick="showPage('sites')">🔖 书签管理</button>
+  <button data-page="cats" onclick="showPage('cats')">🗂 分类管理</button>
+  <button data-page="snaps" onclick="showPage('snaps')">💾 备份快照</button>
+  <button data-page="io" onclick="showPage('io')">⇅ 导入 / 导出</button>
+  <button data-page="api" onclick="showPage('api')">🔌 管理接口</button>
+ </nav>
+ <div class="sideFoot"><a href="/">← 返回前台</a><button onclick="logout()">退出登录</button></div>
+</aside>
+<main class="content" id="content"></main>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+let D={categories:[],sites:[]},PW=sessionStorage.getItem('pw')||'',page='dash',filter='',catFilter='all';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function login(){PW=$('pw').value;
+ const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:PW})});
+ if(!r.ok)return alert('密码错误');
+ sessionStorage.setItem('pw',PW);enter();}
+function logout(){PW='';sessionStorage.removeItem('pw');location.reload();}
+async function enter(){$('loginPage').style.display='none';$('app').style.display='flex';
+ D=await (await fetch('/api/data')).json();showPage('dash');}
+if(PW){fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:PW})})
+ .then(r=>{if(r.ok)enter();});}
 const nid=()=>Math.max(0,...D.categories.map(c=>c.id),...D.sites.map(s=>s.id))+1;
+async function save(){const r=await fetch('/api/data',{method:'PUT',headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify(D)});
+ if(!r.ok){alert('保存失败：登录已失效，请重新登录');return false}return true}
+function showPage(p){page=p;
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.page===p));
+ ({dash:pageDash,sites:pageSites,cats:pageCats,snaps:pageSnaps,io:pageIo,api:pageApi}[p])();}
+function pageDash(){const pinned=D.sites.filter(s=>s.pinned).length;
+ $('content').innerHTML='<h1>概览</h1><p class="sub">前台地址 / · 后台地址 /admin · 每次修改前自动备份快照</p>'+
+ '<div class="cards"><div class="stat"><b>'+D.sites.length+'</b><span>书签总数</span></div>'+
+ '<div class="stat"><b>'+D.categories.length+'</b><span>分类总数</span></div>'+
+ '<div class="stat"><b>'+pinned+'</b><span>置顶书签</span></div>'+
+ '<div class="stat"><b>v3</b><span>诺诺导航版本</span></div></div>'+
+ '<div class="panel"><h3>各分类书签数</h3>'+D.categories.map(c=>
+  '<p style="padding:7px 0;border-bottom:1px solid #eef3f6">'+esc(c.name)+
+  ' <span class="tag">'+D.sites.filter(s=>s.cat===c.id).length+' 个</span></p>').join('')+'</div>'+
+ '<div class="panel"><h3>快捷操作</h3><div class="bar">'+
+ '<button class="btn primary" onclick="editSite(0)">+ 加书签</button>'+
+ '<button class="btn" onclick="editCat(0)">+ 加分类</button>'+
+ '<button class="btn" onclick="makeSnap()">立即备份</button>'+
+ '<a class="btn" style="text-decoration:none;color:inherit" href="/" target="_blank">打开前台 ↗</a></div></div>';}
 let dragInfo=null;
 function dragStart(e,type,id){dragInfo={type,id};e.currentTarget.classList.add('dragging');
  e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',type+':'+id)}catch(err){}}
-function dragOver(e){e.preventDefault();e.currentTarget.classList.add('over');}
-function dragLeave(e){e.currentTarget.classList.remove('over');}
 async function dropOn(e,type,id){e.preventDefault();e.currentTarget.classList.remove('over');
  if(!dragInfo||dragInfo.type!==type||dragInfo.id===id)return;
  const arr=type==='cat'?D.categories:D.sites;
  const from=arr.findIndex(x=>x.id===dragInfo.id),to=arr.findIndex(x=>x.id===id);
  if(from<0||to<0)return;const [m]=arr.splice(from,1);arr.splice(to,0,m);dragInfo=null;
- if(await save())admin();}
+ if(await save())showPage(page);}
 async function moveItem(type,id,dir){const arr=type==='cat'?D.categories:D.sites;
  const i=arr.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=arr.length)return;
- [arr[i],arr[j]]=[arr[j],arr[i]];if(await save())admin();}
+ [arr[i],arr[j]]=[arr[j],arr[i]];if(await save())showPage(page);}
 function rowAttrs(type,id){return ' draggable="true" ondragstart="dragStart(event,\\''+type+'\\','+id+')"'+
- ' ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropOn(event,\\''+type+'\\','+id+')"'+
- ' ondragend="this.classList.remove(\\'dragging\\')"';}
-function admin(){let h='<h3>后台管理</h3><p class="hint">拖拽 ☰ 排序（手机用 ↑↓）；每次修改前自动存一份快照，可在下方恢复。</p>';
- h+='<h4 style="margin:12px 0 4px">分类（'+D.categories.length+'）</h4>';
- h+=D.categories.map(c=>'<div class="row"'+rowAttrs('cat',c.id)+'><span class="handle">☰</span><span class="nm">'+esc(c.name)+
-  ' <small style="opacity:.55">'+D.sites.filter(s=>s.cat===c.id).length+' 个</small></span><span>'+
-  '<button onclick="moveItem(\\'cat\\','+c.id+',-1)">↑</button><button onclick="moveItem(\\'cat\\','+c.id+',1)">↓</button>'+
-  '<button onclick="editCat('+c.id+')">改</button><button onclick="delCat('+c.id+')">删</button></span></div>').join('');
- h+='<button class="primary" onclick="editCat(0)">+ 加分类</button>';
- h+='<h4 style="margin:16px 0 4px">书签（'+D.sites.length+'）</h4>';
- h+='<div class="bar"><label><input type="checkbox" id="selAll" onchange="toggleAll(this)"> 全选</label>'+
-  '<span id="selCnt">已选 0</span><select id="batchCat">'+D.categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>'+
-  '<button onclick="batchMove()">批量移到此分类</button><button onclick="batchPin(true)">批量置顶</button>'+
-  '<button onclick="batchPin(false)">取消置顶</button><button class="danger" onclick="batchDel()">批量删除</button></div>';
- h+=D.sites.map(s=>'<div class="row"'+rowAttrs('site',s.id)+'><input type="checkbox" class="sel" value="'+s.id+'" onchange="updSel()">'+
-  '<span class="handle">☰</span><span class="nm">'+(s.pinned?'📌 ':'')+esc(s.name)+
-  ' <small style="opacity:.55">'+esc((D.categories.find(c=>c.id===s.cat)||{}).name||'')+'</small></span><span>'+
-  '<button onclick="moveItem(\\'site\\','+s.id+',-1)">↑</button><button onclick="moveItem(\\'site\\','+s.id+',1)">↓</button>'+
-  '<button onclick="editSite('+s.id+')">改</button><button onclick="delSite('+s.id+')">删</button></span></div>').join('');
- h+='<button class="primary" onclick="editSite(0)">+ 加书签</button> '+
- '<button onclick="exp()">导出 JSON</button> <label style="cursor:pointer">导入 JSON<input type="file" accept=".json" hidden onchange="imp(this)"></label>';
- h+='<h4 style="margin:16px 0 4px">备份快照</h4><div id="snaps"><p class="hint">加载中…</p></div>'+
- '<button onclick="makeSnap()">立即备份一份</button> <button onclick="dlg.close()">关闭</button>';
- $('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal();loadSnaps();}
+ ' ondragover="event.preventDefault();this.classList.add(\\'over\\')" ondragleave="this.classList.remove(\\'over\\')"'+
+ ' ondrop="dropOn(event,\\''+type+'\\','+id+')" ondragend="this.classList.remove(\\'dragging\\')"';}
+function pageSites(){
+ const list=D.sites.filter(s=>(catFilter==='all'||s.cat===+catFilter)&&
+  (!filter||(s.name+s.desc+s.url).toLowerCase().includes(filter)));
+ $('content').innerHTML='<h1>书签管理</h1><p class="sub">拖拽 ☰ 排序（手机用 ↑↓）；勾选后可批量操作；共 '+D.sites.length+' 个，当前显示 '+list.length+' 个</p>'+
+ '<div class="panel"><div class="bar">'+
+ '<input type="search" placeholder="搜索书签…" value="'+esc(filter)+'" oninput="filter=this.value.trim().toLowerCase();pageSites();this.focus();this.setSelectionRange(this.value.length,this.value.length)">'+
+ '<select onchange="catFilter=this.value;pageSites()"><option value="all">全部分类</option>'+
+ D.categories.map(c=>'<option value="'+c.id+'"'+(catFilter==c.id?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<button class="btn primary" onclick="editSite(0)">+ 加书签</button></div>'+
+ '<div class="bar"><label><input type="checkbox" onchange="toggleAll(this)"> 全选</label><span id="selCnt">已选 0</span>'+
+ '<select id="batchCat">'+D.categories.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<button class="btn" onclick="batchMove()">批量移到此分类</button>'+
+ '<button class="btn" onclick="batchPin(true)">批量置顶</button>'+
+ '<button class="btn" onclick="batchPin(false)">取消置顶</button>'+
+ '<button class="btn danger" onclick="batchDel()">批量删除</button></div>'+
+ '<table><tr><th></th><th></th><th>名称</th><th class="urlcol">网址</th><th>分类</th><th>操作</th></tr>'+
+ list.map(s=>'<tr'+rowAttrs('site',s.id)+'><td><input type="checkbox" class="sel" value="'+s.id+'" onchange="updSel()"></td>'+
+  '<td class="handle">☰</td><td>'+(s.pinned?'📌 ':'')+'<b>'+esc(s.name)+'</b>'+
+  (s.desc?'<div class="url">'+esc(s.desc)+'</div>':'')+'</td>'+
+  '<td class="urlcol url">'+esc(s.url)+'</td>'+
+  '<td><span class="tag">'+esc((D.categories.find(c=>c.id===s.cat)||{}).name||'')+'</span></td>'+
+  '<td class="ops"><button onclick="moveItem(\\'site\\','+s.id+',-1)">↑</button><button onclick="moveItem(\\'site\\','+s.id+',1)">↓</button>'+
+  '<button onclick="editSite('+s.id+')">编辑</button><button onclick="delSite('+s.id+')">删除</button></td></tr>').join('')+
+ '</table></div>';}
+function pageCats(){
+ $('content').innerHTML='<h1>分类管理</h1><p class="sub">拖拽 ☰ 排序，前台按这个顺序显示；删分类会连带删里面书签（快照可恢复）</p>'+
+ '<div class="panel"><div class="bar"><button class="btn primary" onclick="editCat(0)">+ 加分类</button></div>'+
+ '<table><tr><th></th><th>分类名</th><th>书签数</th><th>操作</th></tr>'+
+ D.categories.map(c=>'<tr'+rowAttrs('cat',c.id)+'><td class="handle">☰</td><td><b>'+esc(c.name)+'</b></td>'+
+  '<td><span class="tag">'+D.sites.filter(s=>s.cat===c.id).length+' 个</span></td>'+
+  '<td class="ops"><button onclick="moveItem(\\'cat\\','+c.id+',-1)">↑</button><button onclick="moveItem(\\'cat\\','+c.id+',1)">↓</button>'+
+  '<button onclick="editCat('+c.id+')">编辑</button><button onclick="delCat('+c.id+')">删除</button></td></tr>').join('')+
+ '</table></div>';}
 function selectedIds(){return [...document.querySelectorAll('.sel:checked')].map(x=>+x.value);}
 function updSel(){$('selCnt').textContent='已选 '+selectedIds().length;}
 function toggleAll(el){document.querySelectorAll('.sel').forEach(x=>x.checked=el.checked);updSel();}
 async function batchMove(){const ids=selectedIds();if(!ids.length)return alert('先勾选书签');
  const cat=+$('batchCat').value;D.sites.forEach(s=>{if(ids.includes(s.id))s.cat=cat;});
- if(await save())admin();}
+ if(await save())pageSites();}
 async function batchPin(v){const ids=selectedIds();if(!ids.length)return alert('先勾选书签');
- D.sites.forEach(s=>{if(ids.includes(s.id))s.pinned=v;});if(await save())admin();}
+ D.sites.forEach(s=>{if(ids.includes(s.id))s.pinned=v;});if(await save())pageSites();}
 async function batchDel(){const ids=selectedIds();if(!ids.length)return alert('先勾选书签');
  if(!confirm('批量删除已选 '+ids.length+' 个书签？（修改前快照可恢复）'))return;
- D.sites=D.sites.filter(s=>!ids.includes(s.id));if(await save())admin();}
-async function loadSnaps(){try{const r=await fetch('/api/snapshots',{headers:{'x-admin-password':PW}});
- const d=await r.json();const el=$('snaps');if(!el)return;
- if(!r.ok){el.innerHTML='<p class="hint">快照列表读取失败</p>';return;}
- el.innerHTML=d.snapshots.length?d.snapshots.map(m=>'<div class="row"><span class="nm">'+esc(m.label)+
-  ' <small style="opacity:.55">'+new Date(m.ts).toLocaleString('zh-CN')+' · '+m.sites+' 书签</small></span><span>'+
-  '<button onclick="restoreSnap(\\''+m.id+'\\')">恢复</button><button onclick="delSnap(\\''+m.id+'\\')">删</button></span></div>').join('')
-  :'<p class="hint">暂无快照（绑 KV 后，修改时自动生成，最多留 10 份）</p>';
- }catch(e){}}
-async function makeSnap(){const r=await fetch('/api/snapshots',{method:'POST',headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify({label:'手动备份'})});
- if(r.ok){alert('备份好了');loadSnaps();}else alert('备份失败：先绑 KV');}
+ D.sites=D.sites.filter(s=>!ids.includes(s.id));if(await save())pageSites();}
+async function pageSnaps(){
+ $('content').innerHTML='<h1>备份快照</h1><p class="sub">每次修改前自动备份，最多留 10 份；恢复前也会自动备份当前数据</p>'+
+ '<div class="panel"><div class="bar"><button class="btn primary" onclick="makeSnap()">立即备份一份</button></div>'+
+ '<div id="snapList"><p class="hint">加载中…</p></div></div>';
+ const r=await fetch('/api/snapshots',{headers:{'x-admin-password':PW}});const d=await r.json();
+ $('snapList').innerHTML=r.ok&&d.snapshots.length?
+  '<table><tr><th>备份说明</th><th>时间</th><th>内容</th><th>操作</th></tr>'+
+  d.snapshots.map(m=>'<tr><td><b>'+esc(m.label)+'</b></td><td>'+new Date(m.ts).toLocaleString('zh-CN')+'</td>'+
+   '<td><span class="tag">'+m.categories+' 类 · '+m.sites+' 书签</span></td>'+
+   '<td class="ops"><button onclick="restoreSnap(\\''+m.id+'\\')">恢复</button>'+
+   '<button onclick="delSnap(\\''+m.id+'\\')">删除</button></td></tr>').join('')+'</table>'
+  :'<p class="hint">暂无快照（绑 KV 后，修改时自动生成）</p>';}
+async function makeSnap(){const r=await fetch('/api/snapshots',{method:'POST',
+ headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify({label:'手动备份'})});
+ if(r.ok){alert('备份好了');if(page==='snaps')pageSnaps();}else alert('备份失败：先绑 KV');}
 async function restoreSnap(id){if(!confirm('恢复到这份快照？当前数据会先自动备份一份。'))return;
- const r=await fetch('/api/snapshots/restore',{method:'POST',headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify({id})});
+ const r=await fetch('/api/snapshots/restore',{method:'POST',
+ headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify({id})});
  if(!r.ok)return alert('恢复失败');
- D=await (await fetch('/api/data')).json();render();admin();alert('已恢复');}
+ D=await (await fetch('/api/data')).json();pageSnaps();alert('已恢复');}
 async function delSnap(id){if(!confirm('删这份快照？'))return;
- await fetch('/api/snapshots',{method:'DELETE',headers:{'x-admin-password':PW,'content-type':'application/json'},body:JSON.stringify({id})});loadSnaps();}
-function editCat(id){const c=D.categories.find(x=>x.id===id)||{name:''};
- $('dlg').innerHTML='<h3>'+(id?'改':'加')+'分类</h3><input id="f1" value="'+esc(c.name)+'" placeholder="分类名">'+
- '<button class="primary" onclick="saveCat('+id+')">保存</button> <button onclick="admin()">返回</button>';}
-async function saveCat(id){const n=$('f1').value.trim();if(!n)return;
- if(id)D.categories.find(x=>x.id===id).name=n;else D.categories.push({id:nid(),name:n});
- if(await save())admin();}
-async function delCat(id){if(!confirm('删分类？里面书签一起删（快照可恢复）'))return;
- D.categories=D.categories.filter(c=>c.id!==id);D.sites=D.sites.filter(s=>s.cat!==id);
- if(await save())admin();}
-function editSite(id){const s=D.sites.find(x=>x.id===id)||{name:'',url:'',desc:'',icon:'',pinned:false,cat:D.categories[0]?.id};
- $('dlg').innerHTML='<h3>'+(id?'改':'加')+'书签</h3><input id="f1" value="'+esc(s.name)+'" placeholder="名称">'+
- '<input id="f2" value="'+esc(s.url)+'" placeholder="网址 https://…"><input id="f3" value="'+esc(s.desc||'')+'" placeholder="描述（可空）">'+
- '<input id="f5" value="'+esc(s.icon||'')+'" placeholder="图标：图片网址或表情文字（可空，默认抓网站图标）">'+
- '<select id="f4">'+D.categories.map(c=>'<option value="'+c.id+'"'+(c.id===s.cat?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
- '<label style="display:block;margin:6px 0"><input type="checkbox" id="f6"'+(s.pinned?' checked':'')+'> 置顶（排在分类最前）</label>'+
- '<button class="primary" onclick="saveSite('+id+')">保存</button> <button onclick="admin()">返回</button>';}
-async function saveSite(id){const v={name:$('f1').value.trim(),url:$('f2').value.trim(),desc:$('f3').value.trim(),
- icon:$('f5').value.trim(),pinned:$('f6').checked,cat:+$('f4').value};
- if(!v.name||!/^https?:\\/\\//.test(v.url))return alert('名称必填，网址要以 http:// 或 https:// 开头');
- if(id)Object.assign(D.sites.find(x=>x.id===id),v);else D.sites.push({id:nid(),...v});
- if(await save())admin();}
-async function delSite(id){if(!confirm('删这个书签？'))return;
- D.sites=D.sites.filter(s=>s.id!==id);if(await save())admin();}
+ await fetch('/api/snapshots',{method:'DELETE',headers:{'x-admin-password':PW,'content-type':'application/json'},
+ body:JSON.stringify({id})});pageSnaps();}
+function pageIo(){
+ $('content').innerHTML='<h1>导入 / 导出</h1><p class="sub">导出是完整 JSON 备份；导入会覆盖当前数据（导入前自动快照）</p>'+
+ '<div class="panel"><h3>导出备份</h3><p class="hint">下载 nav-backup.json，含全部分类和书签。</p>'+
+ '<button class="btn primary" onclick="exp()">导出 JSON</button></div>'+
+ '<div class="panel"><h3>导入备份</h3><p class="hint">支持本系统导出的 JSON，也兼容 iori-nav 备份格式。</p>'+
+ '<label class="btn primary" style="display:inline-block;cursor:pointer">选择 JSON 文件导入'+
+ '<input type="file" accept=".json" hidden onchange="imp(this)"></label></div>';}
 async function exp(){const r=await fetch('/api/export',{headers:{'x-admin-password':PW}});
  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='nav-backup.json';a.click();}
 function imp(inp){const f=inp.files[0];if(!f)return;f.text().then(async t=>{try{const d=JSON.parse(t);
  if(d.category&&d.sites){D={categories:d.category.map(c=>({id:c.id,name:c.catelog})),
   sites:d.sites.map(s=>({id:s.id,name:s.name,url:s.url,desc:s.desc||'',cat:s.catelog_id}))};}
- else D=d;if(await save()){alert('导入成功（导入前数据已自动快照）');admin();}}catch(e){alert('文件格式不对')}});}
+ else D=d;if(await save()){alert('导入成功（导入前数据已自动快照）');showPage('dash');}}catch(e){alert('文件格式不对')}});}
+function pageApi(){
+ $('content').innerHTML='<h1>管理接口</h1><p class="sub">给诺诺（Muse）管理书签用，令牌在 Cloudflare 环境变量 API_TOKEN 里设置，未设则接口关闭</p>'+
+ '<div class="panel"><table><tr><th>接口</th><th>作用</th></tr>'+
+ [['GET /api/health','健康检查，返回版本与数量'],['GET /api/data','读全部书签'],
+  ['PUT /api/data','整体保存（令牌或后台密码）'],['POST /api/bookmarks','加书签'],
+  ['DELETE /api/bookmarks','删书签'],['POST /api/bookmarks/batch','批量移动/置顶/删除'],
+  ['/api/snapshots','快照（只认后台密码，令牌不可用）']]
+  .map(x=>'<tr><td><code>'+x[0]+'</code></td><td>'+x[1]+'</td></tr>').join('')+
+ '</table><p class="hint">请求头带 <code>Authorization: Bearer 令牌</code>。部署完把 Worker 地址告诉诺诺，令牌走安全卡保存，之后说「加个某某网站」即可。</p></div>';}
+function editCat(id){const c=D.categories.find(x=>x.id===id)||{name:''};
+ $('dlg').innerHTML='<h3>'+(id?'编辑':'添加')+'分类</h3><label>分类名</label>'+
+ '<input id="f1" value="'+esc(c.name)+'" placeholder="分类名">'+
+ '<button class="btn primary" onclick="saveCat('+id+')">保存</button> <button class="btn" onclick="dlg.close()">取消</button>';
+ $('dlg').showModal();}
+async function saveCat(id){const n=$('f1').value.trim();if(!n)return;
+ if(id)D.categories.find(x=>x.id===id).name=n;else D.categories.push({id:nid(),name:n});
+ if(await save()){$('dlg').close();showPage(page);}}
+async function delCat(id){if(!confirm('删分类？里面书签一起删（快照可恢复）'))return;
+ D.categories=D.categories.filter(c=>c.id!==id);D.sites=D.sites.filter(s=>s.cat!==id);
+ if(await save())showPage(page);}
+function editSite(id){const s=D.sites.find(x=>x.id===id)||{name:'',url:'',desc:'',icon:'',pinned:false,cat:D.categories[0]?.id};
+ $('dlg').innerHTML='<h3>'+(id?'编辑':'添加')+'书签</h3>'+
+ '<label>名称</label><input id="f1" value="'+esc(s.name)+'" placeholder="名称">'+
+ '<label>网址</label><input id="f2" value="'+esc(s.url)+'" placeholder="https://…">'+
+ '<label>描述</label><input id="f3" value="'+esc(s.desc||'')+'" placeholder="描述（可空）">'+
+ '<label>图标（图片网址或表情文字，可空，默认抓网站图标）</label><input id="f5" value="'+esc(s.icon||'')+'" placeholder="https://…/icon.png 或 ⭐">'+
+ '<label>分类</label><select id="f4">'+D.categories.map(c=>'<option value="'+c.id+'"'+(c.id===s.cat?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select>'+
+ '<label style="display:block;margin:8px 0"><input type="checkbox" id="f6" style="width:auto"'+(s.pinned?' checked':'')+'> 置顶（排在分类最前）</label>'+
+ '<button class="btn primary" onclick="saveSite('+id+')">保存</button> <button class="btn" onclick="dlg.close()">取消</button>';
+ $('dlg').showModal();}
+async function saveSite(id){const v={name:$('f1').value.trim(),url:$('f2').value.trim(),desc:$('f3').value.trim(),
+ icon:$('f5').value.trim(),pinned:$('f6').checked,cat:+$('f4').value};
+ if(!v.name||!/^https?:\\/\\//.test(v.url))return alert('名称必填，网址要以 http:// 或 https:// 开头');
+ if(id)Object.assign(D.sites.find(x=>x.id===id),v);else D.sites.push({id:nid(),...v});
+ if(await save()){$('dlg').close();showPage(page);}}
+async function delSite(id){if(!confirm('删这个书签？'))return;
+ D.sites=D.sites.filter(s=>s.id!==id);if(await save())showPage(page);}
 </script></body></html>`;

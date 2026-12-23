@@ -33,12 +33,18 @@ r=await call2('/api/data'); d=await r.json(); if(d.sites.some(s=>s.name==='接�
 r=await call2('/api/data','PUT',d,{authorization:'Bearer tok123'}); console.log('对令牌整体保存',r.status); if(r.status!==200) throw new Error('令牌PUT失败');
 // v2 合并功能测试：PWA / 快照 / 批量 / 图标置顶 / 安全清洗
 r=await call('/'); const home=await r.text();
-for(const s of ['manifest.webmanifest','serviceWorker','拖拽','批量移到此分类','备份快照','装到桌面','cycleLayout','toggleTheme','iconFail'])
-  if(!home.includes(s)) throw new Error('首页缺功能标记: '+s);
-console.log('首页 v2 功能标记齐全');
+for(const s of ['manifest.webmanifest','serviceWorker','装到桌面','cycleLayout','toggleTheme','iconFail','后台管理','href="/admin"','导航','收藏','tiles','setMode'])
+  if(!home.includes(s)) throw new Error('前台缺功能标记: '+s);
+console.log('前台 v3 功能标记齐全（顶栏/双模式/大图标/后台入口）');
+r=await call('/admin'); const adminPage=await r.text();
+console.log('后台页',r.status,adminPage.length);
+for(const s of ['后台管理','管理员密码','概览','书签管理','分类管理','备份快照','导入 / 导出','管理接口','返回前台','退出登录','批量移到此分类','拖拽'])
+  if(!adminPage.includes(s)) throw new Error('后台页缺标记: '+s);
+if(adminPage===home) throw new Error('后台页不能和前台一样');
+console.log('后台独立整页标记齐全');
 r=await call('/manifest.webmanifest'); let mf=await r.json();
 console.log('PWA manifest',r.status,mf.name,mf.display); if(mf.display!=='standalone') throw new Error('manifest 不对');
-r=await call('/sw.js'); console.log('Service Worker',r.status,(await r.text()).includes('nuonuo-nav-v2'));
+r=await call('/sw.js'); console.log('Service Worker',r.status,(await r.text()).includes('nuonuo-nav-v3'));
 r=await call('/icon.svg'); console.log('图标',r.status,(await r.text()).includes('<svg'));
 // 快照：无密码拒绝、建、列表、改数据、恢复、删
 r=await call('/api/snapshots'); console.log('无密码看快照',r.status); if(r.status!==401) throw new Error('快照应要密码');
@@ -84,5 +90,5 @@ console.log('安全清洗通过');
 d.sites=d.sites.filter(s=>s.id!==7778);
 await call('/api/data','PUT',d,{'x-admin-password':'test123'});
 r=await call2('/api/health','GET',null,{authorization:'Bearer tok123'}); h=await r.json();
-console.log('health v2',h.version,h.features); if(h.version!=='2.0') throw new Error('版本不对');
+console.log('health v3',h.version,h.features); if(h.version!=='3.0') throw new Error('版本不对');
 console.log('全部测试通过');
