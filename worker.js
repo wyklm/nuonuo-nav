@@ -176,10 +176,15 @@ const HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="theme-color" content="#203a43"><meta name="mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;min-height:100vh;
-background:linear-gradient(140deg,#12303e 0%,#1d4e5f 45%,#2c7be5 130%) fixed}
+background:
+radial-gradient(900px 520px at 85% -10%,#7b5cff55,transparent 60%),
+radial-gradient(800px 500px at -10% 15%,#00c2a855,transparent 60%),
+radial-gradient(700px 460px at 55% 115%,#ff7eb655,transparent 62%),
+linear-gradient(135deg,#0f2027,#203a43,#2c5364) fixed}
+body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'><path d='M0 300 L220 150 L420 270 L650 110 L900 280 L1120 160 L1440 300 L1440 420 L0 420 Z' fill='%230a1a22' fill-opacity='0.42'/><path d='M0 360 L300 240 L560 340 L860 220 L1180 350 L1440 260 L1440 420 L0 420 Z' fill='%2307141c' fill-opacity='0.55'/></svg>") bottom/100% 100% no-repeat}
 body.light{color:#17303c;background:linear-gradient(140deg,#cfe8f3,#eef6fa 55%,#cfe0f5) fixed}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;
-background:#0e2733b8;backdrop-filter:blur(16px);border-bottom:1px solid #ffffff22}
+background:#0f202799;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff22}
 body.light .topbar{background:#ffffffb8;border-color:#00000014}
 .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;white-space:nowrap}
 .logo img{width:32px;height:32px;border-radius:9px}
@@ -319,10 +324,19 @@ const ADMIN_HTML = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8
 <link rel="icon" href="/icon.svg"><meta name="theme-color" content="#203a43">
 <style>
 *{box-sizing:border-box;margin:0}body{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
-background:#eef3f6;color:#17303c;min-height:100vh}
+background:
+radial-gradient(900px 520px at 85% -10%,#7b5cff55,transparent 60%),
+radial-gradient(800px 500px at -10% 15%,#00c2a855,transparent 60%),
+radial-gradient(700px 460px at 55% 115%,#ff7eb655,transparent 62%),
+linear-gradient(135deg,#0f2027,#203a43,#2c5364) fixed;color:#eaf4f8;min-height:100vh}
+body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'><path d='M0 300 L220 150 L420 270 L650 110 L900 280 L1120 160 L1440 300 L1440 420 L0 420 Z' fill='%230a1a22' fill-opacity='0.42'/><path d='M0 360 L300 240 L560 340 L860 220 L1180 350 L1440 260 L1440 420 L0 420 Z' fill='%2307141c' fill-opacity='0.55'/></svg>") bottom/100% 100% no-repeat}
 /* 登录页 */
 #loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-background:linear-gradient(140deg,#12303e,#1d4e5f 55%,#2c7be5)}
+background:
+radial-gradient(900px 520px at 85% -10%,#7b5cff55,transparent 60%),
+radial-gradient(800px 500px at -10% 15%,#00c2a855,transparent 60%),
+radial-gradient(700px 460px at 55% 115%,#ff7eb655,transparent 62%),
+linear-gradient(135deg,#0f2027,#203a43,#2c5364) fixed}
 .loginCard{background:#ffffff14;backdrop-filter:blur(18px);border:1px solid #ffffff33;border-radius:24px;
 padding:38px 34px;width:min(92vw,380px);color:#fff;text-align:center}
 .loginCard img{width:64px;height:64px;border-radius:18px}
@@ -335,7 +349,7 @@ font-size:15px;font-weight:700;cursor:pointer}
 .loginCard a{display:inline-block;margin-top:16px;color:#ffffffcc;font-size:13px}
 /* 后台框架 */
 #app{display:none;min-height:100vh}
-.side{width:216px;flex:none;background:#16303e;color:#dbe9f0;display:flex;flex-direction:column;
+.side{width:216px;flex:none;background:#0b1e28b8;backdrop-filter:blur(18px);border-right:1px solid #ffffff22;color:#dbe9f0;display:flex;flex-direction:column;
 position:sticky;top:0;height:100vh}
 .brand{display:flex;gap:10px;align-items:center;padding:18px;font-weight:700;color:#fff}
 .brand img{width:36px;height:36px;border-radius:10px}.brand small{display:block;font-weight:400;opacity:.65;font-size:11px}
@@ -350,29 +364,29 @@ border-radius:11px;margin-top:8px;font-size:14px;cursor:pointer;text-decoration:
 .content{flex:1;min-width:0;padding:26px 30px 60px}
 .content h1{font-size:22px;margin-bottom:4px}.sub{opacity:.62;font-size:13px;margin-bottom:20px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px}
-.stat{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px #16303e14}
+.stat{background:#ffffff16;backdrop-filter:blur(16px);border:1px solid #ffffff2a;border-radius:18px;padding:20px;box-shadow:0 8px 28px #00000033}
 .stat b{font-size:30px;display:block}.stat span{opacity:.6;font-size:13px}
-.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 2px 12px #16303e14;margin-bottom:18px}
+.panel{background:#ffffff14;backdrop-filter:blur(16px);border:1px solid #ffffff26;border-radius:18px;padding:20px;box-shadow:0 8px 28px #00000030;margin-bottom:18px}
 .panel h3{margin-bottom:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.bar input[type=search]{flex:1;min-width:160px;padding:9px 13px;border:1px solid #d5e0e7;border-radius:11px;font-size:14px}
-.bar select{padding:9px;border:1px solid #d5e0e7;border-radius:11px}
-button.btn{padding:9px 16px;border-radius:11px;border:0;background:#e8eef2;cursor:pointer;font-size:14px}
+.bar input[type=search]{flex:1;min-width:160px;padding:9px 13px;border:1px solid #ffffff33;border-radius:11px;font-size:14px;background:#ffffff18;color:#fff;outline:0}.bar input[type=search]::placeholder{color:#ffffff99}
+.bar select{padding:9px;border:1px solid #ffffff33;border-radius:11px;background:#203a43;color:#fff}
+button.btn{padding:9px 16px;border-radius:11px;border:1px solid #ffffff2c;background:#ffffff1f;color:#eaf4f8;cursor:pointer;font-size:14px}button.btn:hover{background:#ffffff30}
 button.primary{background:#2c7be5;color:#fff;font-weight:600}
 button.danger{background:#e5484d;color:#fff}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;opacity:.55;font-weight:500;padding:8px 6px;border-bottom:2px solid #eef3f6}
-td{padding:8px 6px;border-bottom:1px solid #eef3f6;vertical-align:middle}
+th{text-align:left;opacity:.6;font-weight:500;padding:8px 6px;border-bottom:2px solid #ffffff2a}
+td{padding:8px 6px;border-bottom:1px solid #ffffff1e;vertical-align:middle}
 tr.dragging{opacity:.4}tr.over td{box-shadow:inset 0 2px 0 #2c7be5}
 .handle{cursor:grab;opacity:.5;padding:2px 5px;touch-action:none}
-td .ops button{padding:4px 10px;border-radius:8px;border:0;background:#e8eef2;cursor:pointer;margin:1px}
-.tag{background:#eaf2fb;color:#2c7be5;border-radius:999px;padding:1px 9px;font-size:12px;white-space:nowrap}
+td .ops button{padding:4px 10px;border-radius:8px;border:1px solid #ffffff28;background:#ffffff1c;color:#eaf4f8;cursor:pointer;margin:1px}td .ops button:hover{background:#ffffff30}
+.tag{background:#2c7be544;color:#bcd9ff;border-radius:999px;padding:1px 9px;font-size:12px;white-space:nowrap}
 .url{opacity:.55;font-size:12px;word-break:break-all}
 .hint{font-size:12.5px;opacity:.62;margin:6px 0;line-height:1.7}
-code{background:#eef3f6;border-radius:6px;padding:1px 6px;font-size:12.5px}
-dialog{border:0;border-radius:18px;padding:24px;width:min(94vw,480px);max-height:88vh;overflow:auto}
+code{background:#ffffff22;color:#ffe1a8;border-radius:6px;padding:1px 6px;font-size:12.5px}
+dialog{border:1px solid #ffffff33;border-radius:18px;padding:24px;width:min(94vw,480px);max-height:88vh;overflow:auto;background:#1b3542f2;color:#eaf4f8;backdrop-filter:blur(18px)}
 dialog::backdrop{background:#0009}
-dialog input,dialog select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #d5e0e7;border-radius:10px;font-size:14px}
+dialog input,dialog select{width:100%;padding:10px;margin:4px 0 10px;border:1px solid #ffffff33;border-radius:10px;font-size:14px;background:#ffffff16;color:#fff;outline:0}dialog select option{color:#111}
 dialog label{font-size:13px;opacity:.75}
 @media(max-width:760px){#app{flex-direction:column}.side{width:auto;height:auto;position:static}
 .menu{display:flex;overflow-x:auto;padding:6px}.menu button{white-space:nowrap;width:auto}
@@ -426,7 +440,7 @@ function pageDash(){const pinned=D.sites.filter(s=>s.pinned).length;
  '<div class="stat"><b>'+pinned+'</b><span>置顶书签</span></div>'+
  '<div class="stat"><b>v3</b><span>诺诺导航版本</span></div></div>'+
  '<div class="panel"><h3>各分类书签数</h3>'+D.categories.map(c=>
-  '<p style="padding:7px 0;border-bottom:1px solid #eef3f6">'+esc(c.name)+
+  '<p style="padding:7px 0;border-bottom:1px solid #ffffff22">'+esc(c.name)+
   ' <span class="tag">'+D.sites.filter(s=>s.cat===c.id).length+' 个</span></p>').join('')+'</div>'+
  '<div class="panel"><h3>快捷操作</h3><div class="bar">'+
  '<button class="btn primary" onclick="editSite(0)">+ 加书签</button>'+
